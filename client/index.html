@@ -1,0 +1,99 @@
+<!-- index.html -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>MyMolViewer</title>
+  <style>
+    body { margin: 0; overflow: hidden; }
+    #controls {
+      position: absolute;
+      top: 0; left: 0; z-index: 1;
+      padding: 8px;
+      background: rgba(255,255,255,0.85);
+      display: flex; flex-wrap: wrap;
+      gap: 8px; align-items: center;
+    }
+    #viewer { width: 100vw; height: 100vh; }
+    #tooltip {
+      position: absolute;
+      background: rgba(0,0,0,0.75);
+      color: #fff;
+      padding: 4px 8px;
+      border-radius: 4px;
+      pointer-events: none;
+      display: none;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+  </style>
+  <!-- importmap so bare imports resolve -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.153.0/build/three.module.js",
+      "three/examples/jsm/": "https://unpkg.com/three@0.153.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="controls">
+    <label>
+      <button id="pdbBtn">Select PDB File</button>
+      <input type="file" id="pdbFile" accept=".pdb" style="display:none" />
+      <span id="pdbFileName">No file selected</span>
+    </label>
+    <label>
+      <button id="dcdBtn">Select DCD File</button>
+      <input type="file" id="dcdFile" accept=".dcd" style="display:none" />
+      <span id="dcdFileName">No file selected</span>
+    </label>
+    <button id="uploadBtn">Upload Selected Files</button>
+
+    <!-- new PDB-ID loader -->
+    <label>
+      PDB ID:
+      <input type="text" id="pdbIdInput" placeholder="e.g. 1ABC" style="width:4em"/>
+    </label>
+    <button id="loadPdbIdBtn">Load by ID</button>
+
+    <label>Show:
+      <select id="sel">
+        <option value="both">Both</option>
+        <option value="protein">Protein</option>
+        <option value="water">Water</option>
+      </select>
+    </label>
+
+    <label>Rendering:
+      <select id="rendering">
+        <option value="sphere">Sphere</option>
+        <option value="stick">Stick</option>
+        <option value="cartoon">Cartoon</option>
+      </select>
+    </label>
+
+    <label>Scale:
+      <input type="range" id="scale" min="0.1" max="5" step="0.1" value="1.0" />
+    </label>
+
+    <label>Frame:
+      <input type="range" id="frameSlider" min="0" max="0" step="1" value="0" />
+    </label>
+
+    <button id="playBtn">Play</button>
+    <button id="pauseBtn" disabled>Pause</button>
+  </div>
+
+  <div id="viewer"></div>
+  <div id="tooltip"></div>
+
+  <script type="module" src="./app.js"></script>
+  <script>
+    document.getElementById('pdbBtn').onclick = () => document.getElementById('pdbFile').click();
+    document.getElementById('dcdBtn').onclick = () => document.getElementById('dcdFile').click();
+  </script>
+</body>
+</html>
