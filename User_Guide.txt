@@ -1,0 +1,63 @@
+MyMolViewer – User Guide (Short)
+
+WHAT IT IS
+-----------
+A browser-based 3D molecular trajectory viewer. Frontend uses Three.js; backend uses FastAPI + MDAnalysis. Load a PDB (+ optional DCD) or fetch a PDB by ID.
+
+START
+------
+1) Create a Python venv and install requirements.
+2) Start the backend:
+   uvicorn main:app --reload
+3) Open index.html in your browser.
+
+LOADING DATA
+-------------
+• Button “Select PDB File” (required) and “Select DCD File” (optional), then click Upload.
+• Or enter a PDB ID and click “Load by ID”.
+• The file-name labels next to the PDB/DCD buttons are preserved across the viewer’s controlled reloads.
+
+VIEW CONTROLS
+--------------
+• Show: choose Protein, Water, or Both.
+• Rendering: Spheres, Sticks (protein bonds), Cartoon (protein CA tube).
+• Sizes: independent “Protein Size” and “Water Size” for sphere rendering.
+• Scale: multiplies all coordinates (useful for unit conversions or emphasizing separations).
+
+PLAYBACK
+--------
+• Drag the frame slider or press Play (200 ms/frame).
+• The viewer prefetches frames and cancels stale fetches for smooth animation.
+
+AUTO-FIT & BOX
+---------------
+• Use Sim Box: draw the periodic box (if available).
+• Wrap to Box: wrap positions into the central box.
+• Auto Center: center the current selection (protein/water/both).
+• Clip to Box: clip geometry to box planes.
+• Camera auto-fit runs after relevant changes and avoids over-zoom jumps.
+
+TOOLTIPS
+--------
+• Hover delay: ~80 ms to reduce flicker across dense water.
+• Spheres: hit-testing against points.
+• Sticks/Cartoon: tooltip shows the nearest atom to your cursor.
+
+AFTER YOU PRESS PLAY
+---------------------
+• If you change Show or Rendering after Play, the viewer performs a controlled page reload and resumes your job. The timeline resets to frame 0. File-name labels are preserved.
+
+CLEANUP
+--------
+• Closing the tab triggers a cleanup request to remove temporary memmap files.
+• Manual cleanup: DELETE /cleanup/{job_id}.
+
+TIPS
+-----
+• If tooltips feel busy, reduce sizes or enable Clip to Box.
+• If the backend restarts, re-upload your files; job IDs are in-memory.
+
+KNOWN LIMITATIONS
+-----------------
+• Bonds are computed from the first frame only.
+• Large trajectories rely on memmaps—ensure you have disk space.
