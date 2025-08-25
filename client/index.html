@@ -1,34 +1,64 @@
-<!-- index.html -->
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <title>MyMolViewer</title>
   <style>
-    body { margin: 0; overflow: hidden; }
+    html, body { height: 100%; }
+    body { margin: 0; overflow: hidden; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+
+    /* App layout */
+    #app { height: 100%; display: flex; }
+
+    /* Sidebar */
+    #sidebar {
+      width: 360px; min-width: 280px; max-width: 420px;
+      background: #ffffff;
+      border-right: 1px solid #e5e5e5;
+      display: flex; flex-direction: column;
+      box-shadow: 0 0 20px rgba(0,0,0,0.06);
+    }
+    #sidebar.collapsed { width: 48px; min-width: 48px; }
+    #sidebar .sb-header {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 10px; border-bottom: 1px solid #eee;
+      background: #fafafa;
+    }
+    #sidebar .sb-header h1 {
+      margin: 0; font-size: 14px; font-weight: 600; color: #333;
+    }
+    #toggleSidebar {
+      inline-size: 28px; block-size: 28px;
+      border: 1px solid #ddd; border-radius: 6px;
+      background: #fff; cursor: pointer;
+    }
+    #sidebar.collapsed .sb-header h1 { display: none; }
+    #sidebar.collapsed #controls { display: none; }
+
+    /* Controls body */
     #controls {
-      position: absolute;
-      top: 0; left: 0; z-index: 1;
-      padding: 8px;
-      background: rgba(255,255,255,0.85);
-      display: flex; flex-wrap: wrap;
-      gap: 8px; align-items: center;
+      padding: 10px;
+      overflow: auto;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      font-size: 13px;
     }
-    #viewer { width: 100vw; height: 100vh; }
+    #controls .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    #controls .stack { display:flex; flex-direction:column; gap:2px; }
+
+    /* Stage (viewer area) */
+    #stage { position: relative; flex: 1; background: #e7e7e7; }
+    #viewer { position: absolute; inset: 0; }
     #tooltip {
-      position: absolute;
-      background: rgba(0,0,0,0.75);
-      color: #fff;
-      padding: 4px 8px;
-      border-radius: 4px;
-      pointer-events: none;
-      display: none;
-      font-size: 12px;
-      white-space: nowrap;
+      position: absolute; background: rgba(0,0,0,0.85); color: #fff;
+      padding: 4px 8px; border-radius: 4px; pointer-events: none;
+      display: none; font-size: 12px; white-space: nowrap;
+      transform: translateZ(0);  /* keep text crisp on some GPUs */
     }
+    button, select, input[type="text"], input[type="range"] { font: inherit; }
   </style>
-  <!-- importmap so bare imports resolve -->
+
   <script type="importmap">
   {
     "imports": {
@@ -39,61 +69,97 @@
   </script>
 </head>
 <body>
-  <div id="controls">
-    <label>
-      <button id="pdbBtn">Select PDB File</button>
-      <input type="file" id="pdbFile" accept=".pdb" style="display:none" />
-      <span id="pdbFileName">No file selected</span>
-    </label>
-    <label>
-      <button id="dcdBtn">Select DCD File</button>
-      <input type="file" id="dcdFile" accept=".dcd" style="display:none" />
-      <span id="dcdFileName">No file selected</span>
-    </label>
-    <button id="uploadBtn">Upload Selected Files</button>
+  <div id="app">
+    <aside id="sidebar" class="open">
+      <div class="sb-header">
+        <button id="toggleSidebar" title="Hide/Show controls">☰</button>
+        <h1>Controls</h1>
+      </div>
 
-    <!-- new PDB-ID loader -->
-    <label>
-      PDB ID:
-      <input type="text" id="pdbIdInput" placeholder="e.g. 1ABC" style="width:4em"/>
-    </label>
-    <button id="loadPdbIdBtn">Load by ID</button>
+      <div id="controls">
+        <label>
+          <button id="pdbBtn">Select PDB File</button>
+          <input type="file" id="pdbFile" accept=".pdb" style="display:none" />
+          <span id="pdbFileName">No file selected</span>
+        </label>
 
-    <label>Show:
-      <select id="sel">
-        <option value="both">Both</option>
-        <option value="protein">Protein</option>
-        <option value="water">Water</option>
-      </select>
-    </label>
+        <label>
+          <button id="dcdBtn">Select DCD File</button>
+          <input type="file" id="dcdFile" accept=".dcd" style="display:none" />
+          <span id="dcdFileName">No file selected</span>
+        </label>
 
-    <label>Rendering:
-      <select id="rendering">
-        <option value="sphere">Sphere</option>
-        <option value="stick">Stick</option>
-        <option value="cartoon">Cartoon</option>
-      </select>
-    </label>
+        <button id="uploadBtn">Upload Selected Files</button>
 
-    <label>Scale:
-      <input type="range" id="scale" min="0.1" max="5" step="0.1" value="1.0" />
-    </label>
+        <div class="row">
+          <label>PDB ID:
+            <input type="text" id="pdbIdInput" placeholder="e.g. 1ABC" style="width:5.2em"/>
+          </label>
+          <button id="loadPdbIdBtn">Load by ID</button>
+        </div>
 
-    <label>Frame:
-      <input type="range" id="frameSlider" min="0" max="0" step="1" value="0" />
-    </label>
+        <div class="row">
+          <label>Show:
+            <select id="sel">
+              <option value="both">Both</option>
+              <option value="protein">Protein</option>
+              <option value="water">Water</option>
+            </select>
+          </label>
 
-    <button id="playBtn">Play</button>
-    <button id="pauseBtn" disabled>Pause</button>
+          <label>Rendering:
+            <select id="rendering">
+              <option value="sphere">Sphere</option>
+              <option value="stick">Stick</option>
+              <option value="cartoon">Cartoon</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="stack">Scale
+          <input type="range" id="scale" min="0.1" max="5" step="0.1" value="1.0" />
+        </label>
+        <label class="stack">Protein size
+          <input type="range" id="protSize" min="0.1" max="3" step="0.1" value="0.6" />
+        </label>
+        <label class="stack">Water size
+          <input type="range" id="watSize" min="0.1" max="3" step="0.1" value="0.4" />
+        </label>
+
+        <label class="stack">Frame
+          <input type="range" id="frameSlider" min="0" max="0" step="1" value="0" />
+        </label>
+
+        <div class="row">
+          <label><input type="checkbox" id="useBox" checked /> Use Sim Box</label>
+          <label><input type="checkbox" id="wrapBox" /> Wrap to Box</label>
+          <label><input type="checkbox" id="autoCenter" /> Auto-center</label>
+          <label><input type="checkbox" id="clipBox" checked /> Clip to Box</label>
+        </div>
+
+        <div class="row">
+          <button id="playBtn">Play</button>
+          <button id="pauseBtn" disabled>Pause</button>
+        </div>
+      </div>
+    </aside>
+
+    <main id="stage">
+      <div id="viewer"></div>
+      <div id="tooltip"></div>
+    </main>
   </div>
-
-  <div id="viewer"></div>
-  <div id="tooltip"></div>
 
   <script type="module" src="./app.js"></script>
   <script>
     document.getElementById('pdbBtn').onclick = () => document.getElementById('pdbFile').click();
     document.getElementById('dcdBtn').onclick = () => document.getElementById('dcdFile').click();
+    document.getElementById('toggleSidebar').onclick = () => {
+      const sb = document.getElementById('sidebar');
+      sb.classList.toggle('collapsed');
+      // Let app.js recompute sizes
+      window.dispatchEvent(new Event('resize'));
+    };
   </script>
 </body>
 </html>
