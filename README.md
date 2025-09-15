@@ -1,4 +1,4 @@
-# MyMolViewer
+# mol-viewer
 
 A lightweight **3D Trajectory & Structure Browser** built with **Three.js** (frontend) and **FastAPI** (backend).
 
@@ -21,8 +21,8 @@ A lightweight **3D Trajectory & Structure Browser** built with **Three.js** (fro
 
 1. **Clone**:
    ```bash
-   git clone https://github.com/<your-username>/MyMolViewer.git
-   cd MyMolViewer
+   git clone https://github.com/<your-username>/mol-viewer.git
+   cd mol-viewer
 Create & activate venv:
 
 bash
